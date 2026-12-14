@@ -1,0 +1,7 @@
+{
+  "name": "actions-marketplace-visual-tests",
+  "private": true,
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

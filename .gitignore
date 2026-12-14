@@ -15,3 +15,7 @@ test-*.js
 test-*.json
 test-*.txt
 package.json
+
+# The visual-test workflow uses this committed npm manifest and lockfile.
+!/package.json
+!/package-lock.json
