@@ -18,7 +18,7 @@ This repo will check all repositories in the organization it sits in and write a
 The scheduled runs are planned at weekdays, at 7 AM.
 
 # get-action-data.yml
-The get-action-data will iterate all repositories in the same organization (or user) and find the ones that have actions in them by looking for an `action.yml` file in the root of the repository. The information from the action.yml file will be parsed and stored in a branch named `gh-pages`. On updating the file, [GitHub Pages](https://pages.github.com/) will be triggered to publish a new version of your website, with the latest data.
+The get-action-data will iterate all repositories in the same organization (or user) and find the ones that have actions in them by looking for an `action.yml` file in the root of the repository. The information from the action.yml file will be parsed and stored in a branch named `gh-pages`. A data upload does not itself trigger deployment; [GitHub Pages](https://pages.github.com/) deploys after a successful static-file sync or a manual deployment dispatch.
 ##### Note: This workflow can be triggered manually or will run on a schedule.
 
 # All Workflows Overview
@@ -32,7 +32,7 @@ This repository uses several GitHub Actions workflows for different purposes:
 - **Schedule:** Runs weekdays at 7 AM UTC (cron: `7 0 * * 1-5`)
 - **Also triggers on:** Push to `main`, manual workflow dispatch
 - **Output:** Creates `actions-data.json` in `gh-pages` branch with metadata about all discovered actions
-- **Permissions:** Requires `contents: write` to commit to `gh-pages` branch
+- **Permissions:** The collection job uses a read-only `GITHUB_TOKEN` and `PAT` for organization discovery. A separate publishing job requires `contents: write` to upload to `gh-pages`.
 
 ### 2. `sync-to-gh-pages.yml` - Static File Management
 - **Purpose:** Syncs website files (HTML, CSS, JS) from `main` to `gh-pages` branch
@@ -41,11 +41,11 @@ This repository uses several GitHub Actions workflows for different purposes:
   - Implements cache-busting with timestamp-based version parameters
   - Adds deployment metadata to HTML
   - Ensures `.nojekyll` file is present
-- **Permissions:** Requires `contents: write` to push to `gh-pages` branch
+- **Permissions:** The sync job requires `contents: write` to push to `gh-pages`; the workflow default is read-only.
 
 ### 3. `jekyll-gh-pages.yml` - GitHub Pages Deployment
 - **Purpose:** Deploys the site to GitHub Pages using the Actions deployment method
-- **Triggers on:** Any push to `gh-pages` branch, manual dispatch
+- **Triggers on:** Successful static-file sync, or manual dispatch
 - **Process:** Builds with Jekyll and deploys to Pages environment
 - **Permissions:** Requires `pages: write` and `id-token: write` for deployment
 
@@ -62,6 +62,7 @@ This repository uses several GitHub Actions workflows for different purposes:
 - **Triggers on:** Push to `used-actions` branch, manual dispatch
 - **Output:** `summarized-actions.json` artifact with usage statistics
 - **Requirements:** Runs in a custom PowerShell container
+- **Permissions:** The job requires `contents: read` and `packages: read` for checkout and the container image; organization discovery uses `PAT`.
 
 ### 6. `build-image.yml` - Container Build
 - **Purpose:** Builds and publishes the PowerShell container image used by other workflows
@@ -142,7 +143,7 @@ The action data (JSON file) is updated separately:
   - Scans all repositories in the organization for `action.yml` files
   - Generates `actions-data.json` with action metadata
   - Uploads the JSON directly to the `gh-pages` branch
-  - This triggers the `sync-to-gh-pages.yml` workflow, which then triggers `jekyll-gh-pages.yml` to redeploy with updated data
+  - Does not itself trigger a deployment; the next successful static-file sync or manual deployment publishes the updated data
 
 ### Key Files
 

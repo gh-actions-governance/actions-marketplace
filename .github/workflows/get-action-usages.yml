@@ -5,8 +5,8 @@ on:
 
   workflow_dispatch:
 
-# not available in GHES 3.1
-#permissions: read-all
+permissions:
+  contents: read
 
 jobs:
   get-action-usages:
