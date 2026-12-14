@@ -17,8 +17,6 @@ permissions:
 jobs:
   get-action-data:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write # needed to write back the repository
 
     steps:
     - name: Harden the runner (Audit all outbound calls)
@@ -57,13 +55,31 @@ jobs:
       with: 
         name: actions
         path: ${{ steps.filename.outputs.filename }}
-   
+        if-no-files-found: error
+
+  publish-action-data:
+    needs: get-action-data
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      with:
+        egress-policy: audit
+
+    - name: Download action data
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: actions
+
     - name: Upload json to this repository
       #uses: LasyIsLazy/github-upload-action@v0.1.0
       uses: rajbos-actions/github-upload-action@997e5c85d66375559f76e55008ab63cbee71542e # v0.2.0
       with:
         access-token: ${{ secrets.GITHUB_TOKEN }}
-        file-path: ${{ steps.filename.outputs.filename }}
+        file-path: actions-data.json
         owner: ${{ github.repository_owner }}
         repo: actions-marketplace # ${{ github.repository }} doesn't work with this action :-(, it'll fail over the slash and owner name
         #remote-dir:  // upload in the root
