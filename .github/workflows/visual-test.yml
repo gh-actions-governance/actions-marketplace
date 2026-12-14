@@ -33,8 +33,7 @@ jobs:
           
       - name: Install Playwright
         run: |
-          npm init -y
-          npm install --save-dev playwright
+          npm ci
           npx playwright install --with-deps chromium
           
       - name: Create test data
