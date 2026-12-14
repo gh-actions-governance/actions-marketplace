@@ -15,7 +15,8 @@ jobs:
       contents: read
       packages: read
     container:
-      image: ghcr.io/gh-actions-governance/actions-marketplace/powershell:7
+      # Refresh the digest from the successful Build Docker Image run when rebuilding this image.
+      image: ghcr.io/gh-actions-governance/actions-marketplace/powershell:7@sha256:505e916a63287b1f80231908353ca71c56d3d6bdb18fb98a2b329dc11da75c53
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
