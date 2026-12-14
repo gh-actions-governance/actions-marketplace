@@ -8,13 +8,17 @@ on:
 # not available in GHES 3.1
 #permissions: read-all
 
-env:
-  container_registry: ghcr.io/rajbos/actions-marketplace
-    
 jobs:
   get-action-usages:
     runs-on: ubuntu-latest
-    container: ghcr.io/rajbos/actions-marketplace/powershell:7 # ${{ env.container_registry }} doesn't work :-
+    permissions:
+      contents: read
+      packages: read
+    container:
+      image: ghcr.io/gh-actions-governance/actions-marketplace/powershell:7
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     steps:
     - uses: actions/checkout@v7.0.1
     

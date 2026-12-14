@@ -66,7 +66,8 @@ This repository uses several GitHub Actions workflows for different purposes:
 ### 6. `build-image.yml` - Container Build
 - **Purpose:** Builds and publishes the PowerShell container image used by other workflows
 - **Triggers on:** Push to `main`, `used-actions`, or `fix-module` branches
-- **Output:** Container image at `ghcr.io/rajbos/actions-marketplace/powershell:7`
+- **Output:** Container image at `ghcr.io/gh-actions-governance/actions-marketplace/powershell:7`
+- **Migration:** Publish the new image before running usage analytics from this version. New GHCR packages are private by default; ensure this repository has package access and configure visibility or access for any other consumers of the old image.
 
 ### 7. `new-issue.yml` - Project Management
 - **Purpose:** Automatically adds new issues to a GitHub project board

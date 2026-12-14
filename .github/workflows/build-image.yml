@@ -10,7 +10,7 @@ on:
 
 env:
   CONTAINER_REGISTRY: https://ghcr.io
-  NAME: ghcr.io/rajbos/actions-marketplace/powershell
+  NAME: ghcr.io/gh-actions-governance/actions-marketplace/powershell
   TAG: 7
     
 permissions:
@@ -20,6 +20,7 @@ jobs:
   build-and-push-container:
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       packages: write
     steps:
     - name: Harden the runner (Audit all outbound calls)
@@ -35,7 +36,9 @@ jobs:
         # docker build -t ${NAME}:${TAG} -f Dockerfile --build-arg http_proxy="$http_proxy" --build-arg https_proxy="$http_proxy" --build-arg no_proxy="$no_proxy" .
 
     - name: Login CR
-      run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ${{ env.CONTAINER_REGISTRY}} -u ${{ secrets.CONTAINER_REGISTRY_USERNAME }} --password-stdin
+      env:
+        GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: echo "$GHCR_TOKEN" | docker login "$CONTAINER_REGISTRY" -u "${{ github.actor }}" --password-stdin
 
     - name: Push image to CR
       run: docker push ${NAME}:${TAG}
